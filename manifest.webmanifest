@@ -1,0 +1,24 @@
+{
+  "name": "우리 앱 서재",
+  "short_name": "앱 서재",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f2ea",
+  "theme_color": "#0f4c5c",
+  "lang": "ko",
+  "description": "2학년 인공지능기초 K-SDGs 앱 북클럽 서재",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

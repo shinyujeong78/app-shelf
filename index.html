@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 앱 서재</title>
+<meta name="claude:search" content="학생들이 만든 앱 44개를 책장의 책처럼 꽂아 둔 모바일 앱 서재예요. 테마별 서가에서 책등을 눌러 앱 소개를 읽고, 앱을 열거나 QR 카드를 보여 줄 수 있어요. 써 본 앱은 읽음으로 표시해 독서 기록을 채워요. 북클럽 책 고르기, 앱 런처, 앱 모음집과 비슷해요.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리 앱 서재">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f2ea,#14120f);--ink:light-dark(#23201b,#efe9df);--soft:light-dark(#6b645a,#a89f92);
+--band:light-dark(#0f4c5c,#0a2f38);--bandink:#fff;--wall:light-dark(#efe6d8,#1d1a15);
+--wood:light-dark(#8a5a36,#5b3a22);--woodlt:light-dark(#a8744a,#744c2e);--card:light-dark(#fffdf8,#201d18);
+--line:light-dark(#e2d8c8,#322d26);--acc:#ffc83d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(22px,4vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:var(--bandink);padding-top:max(22px,env(safe-area-inset-top,0px))}
+header h1{font-size:clamp(36px,8vw,52px)}
+header p{margin:8px 0 0;opacity:.9;max-width:60ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.search{flex:1 1 260px;display:flex;align-items:center;background:#fff;color:#23201b;border-radius:14px;padding:0 14px;min-height:48px}
+.search input{border:0;outline:0;background:none;font:inherit;font-size:16px;flex:1;min-height:46px;color:inherit}
+.stat{display:flex;gap:16px;font-size:15px}
+.stat b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:28px;display:block;line-height:1}
+.progress{height:8px;border-radius:8px;background:rgba(255,255,255,.22);margin-top:14px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+/* featured */
+.feat{background:var(--wall)}
+.feat h2,.shelfhead h2{font-size:clamp(26px,5vw,34px)}
+.sub{color:var(--soft);font-size:15px;margin:6px 0 0}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,22px);margin-top:18px;align-items:end}
+.face{border:0;padding:0;background:none;text-align:left;display:flex;flex-direction:column}
+.cover{position:relative;aspect-ratio:3/4;border-radius:4px 10px 10px 4px;padding:14px 12px 12px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 10px 18px -10px rgba(0,0,0,.55)}
+.cover .ic{font-size:clamp(30px,6vw,46px);line-height:1}
+.cover .t{font-family:"Do Hyeon",sans-serif;font-size:clamp(18px,3.4vw,26px);line-height:1.1;word-break:keep-all}
+.cover .who{font-size:13px;opacity:.9}
+.face .why{font-size:14px;color:var(--soft);margin-top:8px;word-break:keep-all}
+.ledge{height:14px;background:linear-gradient(var(--woodlt),var(--wood));border-radius:3px;margin-top:-4px;box-shadow:0 8px 12px -8px rgba(0,0,0,.5)}
+.light .cover{color:#2a2208}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px}
+.tabs .scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:44px;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* shelves */
+.shelf{margin-top:30px}
+.shelfhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.shelfhead span{color:var(--soft);font-size:15px}
+.rack{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:18px 10px 0;scroll-snap-type:x proximity;background:linear-gradient(transparent 0,transparent calc(100% - 1px),var(--line) 0),var(--wall);border-radius:10px 10px 0 0;scrollbar-width:thin}
+.spine{flex:none;scroll-snap-align:start;width:58px;border:0;border-radius:4px 4px 2px 2px;padding:10px 0 12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;position:relative;box-shadow:inset -5px 0 0 rgba(0,0,0,.16),inset 3px 0 0 rgba(255,255,255,.18);transition:transform .15s}
+.spine:hover{transform:translateY(-6px)}
+.spine .ic{font-size:24px;line-height:1}
+.spine .t{writing-mode:vertical-rl;font-family:"Do Hyeon",sans-serif;font-size:19px;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.spine .n{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;opacity:.85}
+.spine::before{content:"";position:absolute;left:0;right:0;top:34px;height:3px;background:rgba(255,255,255,.35)}
+.spine.read::after{content:"✓";position:absolute;top:-10px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#2a2208;font-size:14px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.spine.broken{opacity:.55;filter:grayscale(.6)}
+.light{color:#2a2208!important}
+.plank{height:16px;background:linear-gradient(var(--woodlt),var(--wood));border-radius:0 0 6px 6px;box-shadow:0 10px 14px -10px rgba(0,0,0,.55)}
+.list{display:none}
+.empty{color:var(--soft);padding:30px 0;display:none}
+/* sheet */
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:min(560px,100%);max-height:92vh;border-radius:22px 22px 0 0;margin:auto auto 0;overflow:auto}
+@media(min-width:700px){dialog{border-radius:22px;margin:auto}}
+dialog::backdrop{background:rgba(10,8,5,.55)}
+.sheet{padding:0 0 max(20px,env(safe-area-inset-bottom,0px))}
+.sheet .cover{aspect-ratio:auto;min-height:190px;border-radius:22px 22px 0 0;padding:22px 22px 20px 30px}
+.sheet .cover .t{font-size:clamp(30px,7vw,40px)}
+.sheet .body{padding:18px 22px 0}
+.sheet .blurb{font-size:17px;margin:0 0 16px;word-break:keep-all}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-size:16px;font-weight:500}
+.btn.main{background:var(--band);color:#fff;border-color:transparent;flex:1 1 200px}
+.btn.on{background:var(--acc);color:#2a2208;border-color:transparent}
+.note{background:var(--wall);border-radius:12px;padding:12px 14px;font-size:15px;margin:14px 0 0}
+.addr{font-size:14px;color:var(--soft);margin:12px 0 0;overflow-wrap:anywhere}
+.qr{margin-top:16px;text-align:center}
+.qr img{width:min(320px,100%);border-radius:12px;border:1px solid var(--line);background:#fff}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:22px}
+/* lower */
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin-top:16px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.how b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:22px;display:block;margin-bottom:4px}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+details ul{padding-left:20px;margin:4px 0 14px}
+footer{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}.faces .cover{aspect-ratio:5/4}.stat b{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>📚 우리 앱 서재</h1>
+  <p>읽고 싶은 책을 고르듯, 써 보고 싶은 앱을 골라 보세요. 2학년 인공지능기초 K-SDGs 앱 만들기에서 5개 분반 친구들이 만든 앱 44권이 꽂혀 있어요.</p>
+  <div class="tools">
+    <label class="search">🔎&nbsp;<input id="q" type="search" placeholder="앱 이름, 분반, 내용으로 찾기" aria-label="앱 찾기"></label>
+    <div class="stat"><div><b id="sTotal">44</b>권</div><div><b>7</b>개 서가</div><div><b id="sRead">0</b>권 읽음</div></div>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+</div></header>
+
+<section class="band feat" id="featSec"><div class="wrap">
+  <h2>⭐ 이달의 북클럽 추천</h2>
+  <p class="sub">표지를 누르면 책(앱) 소개가 펼쳐져요.</p>
+  <div class="faces" id="faces"></div>
+  <div class="ledge"></div>
+</div></section>
+
+<nav class="tabs band" style="padding-block:10px" aria-label="서가 고르기"><div class="wrap"><div class="scroll" id="tabs"></div></div></nav>
+
+<main class="band" style="padding-top:6px"><div class="wrap">
+  <div id="shelves"></div>
+  <p class="empty" id="empty">찾는 앱이 없어요. 다른 말로 찾아보세요.</p>
+</div></main>
+
+<section class="band" style="background:var(--wall)"><div class="wrap">
+  <h2 style="font-size:clamp(26px,5vw,34px)">🔖 서재 이용 방법</h2>
+  <div class="how">
+    <div><b>1. 책 고르기</b>테마별 서가에서 책등(아이콘과 제목)을 보고 마음에 드는 앱을 눌러요.</div>
+    <div><b>2. 책 펼치기</b>‘앱 열기’를 누르면 바로 열려요. 친구에게 보여 줄 때는 ‘QR 대출 카드’를 띄워 카메라로 찍게 해요.</div>
+    <div><b>3. 독서 기록</b>써 본 앱은 ‘다 읽었어요’를 눌러요. 책등에 노란 도장이 찍히고 위쪽 막대가 채워져요.</div>
+  </div>
+  <details>
+    <summary>📱 휴대폰 홈 화면에 앱처럼 놓기</summary>
+    <ul>
+      <li><b>안드로이드(크롬·삼성 인터넷)</b>: 오른쪽 위 메뉴(⋮ 또는 ≡) → ‘홈 화면에 추가’ 또는 ‘앱 설치’.</li>
+      <li><b>아이폰(사파리)</b>: 아래쪽 공유 버튼(□↑) → ‘홈 화면에 추가’.</li>
+      <li>읽음 기록은 이 휴대폰의 브라우저에만 저장돼요.</li>
+      <li>카카오톡 안에서 열었을 때 앱이 잘 안 열리면, 오른쪽 아래(또는 위) 메뉴에서 ‘다른 브라우저로 열기’를 눌러 주세요.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>🔧 사서 메모 (선생님용)</summary>
+    <ul>
+      <li><b>3분반 11모둠</b> — QR이 휴대폰 안의 파일 주소(content://)를 가리켜 다른 기기에서는 열리지 않아요. 앱 주소를 다시 받아 주세요.</li>
+      <li><b>6분반 9모둠 · 13분반 8모둠 · 14분반 4모둠 · 14분반 7모둠</b> — 패들렛에서 앱 QR 제출 글을 찾지 못했어요.</li>
+      <li><b>14분반 (모둠 이름 없는 글 1개)</b> — qrfy.io 단축 주소가 만료되어 열리지 않아요(404).</li>
+      <li>광고가 먼저 뜨는 QR 서비스(me-qr, get-qr)나 만료된 단축 주소 대신 앱의 실제 주소로 새 QR을 만들었어요.</li>
+      <li>‘재활용 체쿠’와 ‘AI 쿨다운 정원’의 설치 파일(APK)은 안드로이드 휴대폰에서만 설치돼요.</li>
+      <li>학생 이름이 들어간 앱 이름은 임의의 이름으로 바꿨어요(3분반 10모둠 ‘하람스터디’, 12분반 8모둠 ‘다온’).</li>
+      <li>앱 주소(QR 속 주소 포함)는 학생이 만든 그대로라서, 일부 주소에는 학생 이름이나 계정 이름이 들어 있어요. 주소는 학생이 앱을 다시 올려야 바뀌어요.</li>
+    </ul>
+  </details>
+  <footer><p>출처: 패들렛 ‘인공지능기초’ 보드의 분반별 앱 QR 제출 글 (2026년 11~12월). 열리는 앱 43개, 확인 필요 6건.</p></footer>
+</div></section>
+
+<dialog id="dlg" aria-label="앱 소개"><div class="sheet" id="sheet"></div></dialog>
+
+<script>
+{
+const DATA = {"themes": [{"key": "env", "icon": "🌱", "name": "환경·자원순환 서가", "color": "#2f8f5b", "light": false}, {"key": "energy", "icon": "⚡", "name": "에너지·기후 서가", "color": "#f2c230", "light": true}, {"key": "food", "icon": "🍱", "name": "먹거리 서가", "color": "#e2702b", "light": false}, {"key": "health", "icon": "🩺", "name": "건강·마음 서가", "color": "#d65a86", "light": false}, {"key": "safety", "icon": "🛡️", "name": "안전 서가", "color": "#c8392f", "light": false}, {"key": "learn", "icon": "📚", "name": "배움·진로 서가", "color": "#2f62c9", "light": false}, {"key": "life", "icon": "🤝", "name": "함께하는 생활 서가", "color": "#7c4dbb", "light": false}], "books": [{"id": "03-01", "icon": "🧺", "title": "쓰임새", "url": "https://saerossum.baze.cloud/", "cls": 3, "team": 1, "who": "3분반 1모둠", "theme": "env", "blurb": "버리려던 물건에 새 쓰임을 찾아 주고 새활용 아이디어를 나눠요.", "note": "", "extra": null, "qr": "qr/03-01.png"}, {"id": "03-02", "icon": "⏸️", "title": "소비쉼표", "url": "https://sobi-comma.baze.cloud/", "cls": 3, "team": 2, "who": "3분반 2모둠", "theme": "env", "blurb": "사고 싶은 물건을 위시리스트에 담고 하루 쉬었다 사도록 도와요.", "note": "", "extra": null, "qr": "qr/03-02.png"}, {"id": "03-06", "icon": "🪴", "title": "초록일지", "url": "https://chorok-journal.baze.cloud/", "cls": 3, "team": 6, "who": "3분반 6모둠", "theme": "env", "blurb": "식물 찾기부터 물주기·영양제 주기와 돌봄 기록까지 남기는 식물 도감이에요.", "note": "", "extra": null, "qr": "qr/03-06.png"}, {"id": "06-02", "icon": "♻️", "title": "분리배출 수호대", "url": "https://dasi-recycle-helper.baze.cloud", "cls": 6, "team": 2, "who": "6분반 2모둠", "theme": "env", "blurb": "지역별 공식 분리배출 안내를 찾고 AI 사진 인식으로 실천을 기록해요.", "note": "", "extra": null, "qr": "qr/06-02.png"}, {"id": "06-03", "icon": "🌳", "title": "소비나무", "url": "https://seoyoung3037-ai.github.io/Sobi-namu-test/", "cls": 6, "team": 3, "who": "6분반 3모둠", "theme": "env", "blurb": "충동구매를 돌아보고 물건을 아끼고 나누는 소비 습관 앱이에요.", "note": "", "extra": null, "qr": "qr/06-03.png"}, {"id": "12-06", "icon": "🔄", "title": "다시쓸래", "url": "https://dasisseullae.baze.cloud", "cls": 12, "team": 6, "who": "12분반 6모둠", "theme": "env", "blurb": "분리배출 방법과 무료 나눔으로 자원을 아껴요.", "note": "", "extra": null, "qr": "qr/12-06.png"}, {"id": "13-01", "icon": "🔍", "title": "재활용 체쿠", "url": "https://github.com/bggy1430-bit/Cook/releases/download/latest/app-debug.apk", "cls": 13, "team": 1, "who": "13분반 1모둠", "theme": "env", "blurb": "쓰레기 사진·이름으로 분리배출 방법을 알려 줘요.", "note": "‘앱 열기’를 누르면 안드로이드 설치 파일(APK)을 받아요.", "extra": {"label": "설치 파일 폴더(구글 드라이브)", "url": "https://drive.google.com/drive/folders/1OmjPT1VMamT_FgfEeIhaOhqjHSEcx2tI?usp=sharing"}, "qr": "qr/13-01.png"}, {"id": "13-02", "icon": "☕", "title": "컵랜드", "url": "https://cupland.baze.cloud/", "cls": 13, "team": 2, "who": "13분반 2모둠", "theme": "env", "blurb": "가까운 카페에서 다회용 컵을 빌리고 반납하며 포인트를 모아요.", "note": "", "extra": null, "qr": "qr/13-02.png"}, {"id": "13-04", "icon": "🌍", "title": "에코어스", "url": "https://ecoearth-photo-missions.baze.cloud/", "cls": 13, "team": 4, "who": "13분반 4모둠", "theme": "env", "blurb": "친환경 미션을 사진으로 인증하고 나만의 지구를 키워요.", "note": "", "extra": null, "qr": "qr/13-04.png"}, {"id": "14-02", "icon": "🌊", "title": "바다줍줍", "url": "https://badajupjup.vercel.app/", "cls": 14, "team": 2, "who": "14분반 2모둠", "theme": "env", "blurb": "바다 쓰레기를 줍고 사진으로 인증해 포인트를 받는 환경 보상 앱이에요.", "note": "", "extra": null, "qr": "qr/14-02.png"}, {"id": "14-03", "icon": "🥫", "title": "분리수거로 환경지키키", "url": "https://parkseunghyun76455399-bit.github.io/environmental--s/", "cls": 14, "team": 3, "who": "14분반 3모둠", "theme": "env", "blurb": "분리배출한 품목을 사진으로 남기고 리워드를 받아요.", "note": "", "extra": null, "qr": "qr/14-03.png"}, {"id": "14-05", "icon": "🗑️", "title": "어따버려?", "url": "https://hyeonseogim331-commits.github.io/trash-where/", "cls": 14, "team": 5, "who": "14분반 5모둠", "theme": "env", "blurb": "물건 이름을 검색하면 버리기 전 할 일과 버리는 방법을 알려 줘요.", "note": "", "extra": null, "qr": "qr/14-05.png"}, {"id": "03-04", "icon": "👣", "title": "그린스텝", "url": "https://mjdbtz6kv5-hash.github.io/carbon-neutrality/", "cls": 3, "team": 4, "who": "3분반 4모둠", "theme": "energy", "blurb": "매일 탄소중립 미션 5개를 하고 포인트로 친환경 제품을 바꿔요.", "note": "", "extra": null, "qr": "qr/03-04.png"}, {"id": "06-01", "icon": "⚡", "title": "전기낭비 지도", "url": "https://watt-waste-korea.baze.cloud/", "cls": 6, "team": 1, "who": "6분반 1모둠", "theme": "energy", "blurb": "한국전력·행정안전부 통계로 지역별 전기 사용을 비교해요.", "note": "", "extra": null, "qr": "qr/06-01.png"}, {"id": "12-01", "icon": "💡", "title": "스쿨에너지", "url": "https://schoolenerge.baze.cloud", "cls": 12, "team": 1, "who": "12분반 1모둠", "theme": "energy", "blurb": "우리 반 가상 전등을 켜고 끄며 학급별 전력 사용량을 비교해요.", "note": "", "extra": null, "qr": "qr/12-01.png"}, {"id": "12-02", "icon": "🌡️", "title": "Full Efficient", "url": "https://full-efficient-classroom-mobile.shinmg867.chatgpt.site/", "cls": 12, "team": 2, "who": "12분반 2모둠", "theme": "energy", "blurb": "교실 기기와 시간표로 냉난방·전기 효율을 관리하는 교실 에너지 매니저예요.", "note": "", "extra": null, "qr": "qr/12-02.png"}, {"id": "12-03", "icon": "🌲", "title": "탄소숲", "url": "https://carbon-forest-club.baze.cloud", "cls": 12, "team": 3, "who": "12분반 3모둠", "theme": "energy", "blurb": "환경 퀴즈와 게임, 초록 일기로 나만의 숲을 키워요.", "note": "", "extra": null, "qr": "qr/12-03.png"}, {"id": "12-05", "icon": "🧩", "title": "ECO QUEST", "url": "https://25st20427.github.io/ecoquest/", "cls": 12, "team": 5, "who": "12분반 5모둠", "theme": "energy", "blurb": "환경 퀴즈를 풀고 퍼즐을 모아 초록빛 세상을 완성하는 게임이에요.", "note": "", "extra": null, "qr": "qr/12-05.png"}, {"id": "13-03", "icon": "🔌", "title": "에너지 지킴이", "url": "https://energy-keeper.baze.cloud/", "cls": 13, "team": 3, "who": "13분반 3모둠", "theme": "energy", "blurb": "사진과 라벨로 가전을 살펴보고 대기전력 절약을 실천해요.", "note": "", "extra": null, "qr": "qr/13-03.png"}, {"id": "14-01", "icon": "🔋", "title": "에너지 퀴즈 라이트", "url": "https://m.site.naver.com/2l4v8", "cls": 14, "team": 1, "who": "14분반 1모둠", "theme": "energy", "blurb": "에너지 절약 퀴즈로 전기를 아끼는 방법을 배워요.", "note": "학교 계정 로그인이 필요할 수 있어요", "extra": null, "qr": "qr/14-01.png"}, {"id": "06-04", "icon": "🧊", "title": "냉장고 한 칸", "url": "https://fridge-hankan.baze.cloud", "cls": 6, "team": 4, "who": "6분반 4모둠", "theme": "food", "blurb": "식자재와 소비기한을 기록하고 냉장고 속 재료로 요리를 찾아요.", "note": "", "extra": null, "qr": "qr/06-04.png"}, {"id": "12-04", "icon": "🍱", "title": "급식 싹쓰리", "url": "https://geupsik-ssakssri.baze.cloud/", "cls": 12, "team": 4, "who": "12분반 4모둠", "theme": "food", "blurb": "급식 별점과 먹을 양·잔반을 기록하며 남김없는 한 끼를 만들어요.", "note": "", "extra": null, "qr": "qr/12-04.png"}, {"id": "14-06", "icon": "🥕", "title": "스마트 냉장고 디렉터", "url": "https://smart-fridge-director.baze.cloud/", "cls": 14, "team": 6, "who": "14분반 6모둠", "theme": "food", "blurb": "식재료와 기한, 소비 기록을 회원가입 없이 관리하는 냉장고 앱이에요.", "note": "", "extra": null, "qr": "qr/14-06.png"}, {"id": "03-05", "icon": "🌿", "title": "AI 쿨다운 정원", "url": "https://ai-cooldown-garden.baze.cloud/", "cls": 3, "team": 5, "who": "3분반 5모둠", "theme": "health", "blurb": "AI·휴대폰 사용 시간을 재고 나만의 작은 쉼을 기록해요.", "note": "", "extra": {"label": "안드로이드 설치 파일(APK)", "url": "https://ai-cooldown-garden.baze.cloud/downloads/ai-cooldown-3.2.0-test.apk?install=2"}, "qr": "qr/03-05.png"}, {"id": "03-07", "icon": "💊", "title": "On약", "url": "https://onyak-daily-care.baze.cloud/", "cls": 3, "team": 7, "who": "3분반 7모둠", "theme": "health", "blurb": "감정·스트레스를 기록하고 나의 복약 일정을 함께 관리해요.", "note": "", "extra": null, "qr": "qr/03-07.png"}, {"id": "06-06", "icon": "✅", "title": "매일실천", "url": "https://maeil-silcheon.baze.cloud/", "cls": 6, "team": 6, "who": "6분반 6모둠", "theme": "health", "blurb": "손 씻기·기침 예절 같은 감염병 예방 습관을 매일 체크해요.", "note": "", "extra": null, "qr": "qr/06-06.png"}, {"id": "06-07", "icon": "🧪", "title": "약물안전 지킴이", "url": "https://yakmul-safety-class.baze.cloud/", "cls": 6, "team": 7, "who": "6분반 7모둠", "theme": "health", "blurb": "약물 오남용 예방 수칙과 O/X 퀴즈로 약을 바르게 쓰는 법을 배워요.", "note": "", "extra": null, "qr": "qr/06-07.png"}, {"id": "06-08", "icon": "🤸", "title": "쭉쭉빵빵", "url": "https://stretch-break-06ac09.baze.cloud/", "cls": 6, "team": 8, "who": "6분반 8모둠", "theme": "health", "blurb": "쉬는 시간에 따라 하는 부위별 스트레칭과 오늘의 추천을 알려 줘요.", "note": "", "extra": null, "qr": "qr/06-08.png"}, {"id": "12-07", "icon": "🏥", "title": "메디온", "url": "https://age-medical-map.baze.cloud/", "cls": 12, "team": 7, "who": "12분반 7모둠", "theme": "health", "blurb": "나이에 따라 받을 수 있는 무료 의료 혜택을 지도에서 찾아요.", "note": "", "extra": null, "qr": "qr/12-07.png"}, {"id": "13-05", "icon": "🗺️", "title": "몸길", "url": "https://momgil.baze.cloud/", "cls": 13, "team": 5, "who": "13분반 5모둠", "theme": "health", "blurb": "약을 더하기 전에 상담할 곳부터, 주변 병원·약국을 지도에서 비교해요.", "note": "", "extra": null, "qr": "qr/13-05.png"}, {"id": "03-08", "icon": "🧡", "title": "온곁", "url": "https://ongyeol.baze.cloud/", "cls": 3, "team": 8, "who": "3분반 8모둠", "theme": "safety", "blurb": "학교폭력으로 힘든 친구의 이야기를 듣고 가까운 상담기관과 이어 줘요.", "note": "", "extra": null, "qr": "qr/03-08.png"}, {"id": "03-09", "icon": "🚨", "title": "범죄탈출 no.1", "url": "https://app.baze.co/public/artifacts/zszb9HfY4fzE", "cls": 3, "team": 9, "who": "3분반 9모둠", "theme": "safety", "blurb": "범죄 상황에서 대처법을 골라 보며 배우는 스토리형 게임이에요.", "note": "", "extra": null, "qr": "qr/03-09.png"}, {"id": "06-05", "icon": "⛈️", "title": "세이프웨더", "url": "https://safeweather-kma.baze.cloud/", "cls": 6, "team": 5, "who": "6분반 5모둠", "theme": "safety", "blurb": "기상청 관측 자료로 우리 동네 날씨와 재난 안전 안내를 확인해요.", "note": "", "extra": null, "qr": "qr/06-05.png"}, {"id": "13-06", "icon": "🦺", "title": "세이프 퀘스트", "url": "https://safe-quest-school.baze.cloud", "cls": 13, "team": 6, "who": "13분반 6모둠", "theme": "safety", "blurb": "친구들과 안전 미션 점수를 모아 우리 반 펫을 함께 키워요.", "note": "", "extra": null, "qr": "qr/13-06.png"}, {"id": "14-08", "icon": "🌙", "title": "안심길 부산", "url": "https://s01079220781-cloud.github.io/-4/", "cls": 14, "team": 8, "who": "14분반 8모둠", "theme": "safety", "blurb": "가까운 길보다 안심할 근거가 있는 보행 경로를 찾아 줘요.", "note": "", "extra": null, "qr": "qr/14-08.png"}, {"id": "03-10", "icon": "✏️", "title": "하람스터디", "url": "https://sumin-study.baze.cloud/", "cls": 3, "team": 10, "who": "3분반 10모둠", "theme": "learn", "blurb": "맞춤법·문장 구조·맥락을 살펴보는 한국어 학습 노트예요.", "note": "", "extra": null, "qr": "qr/03-10.png"}, {"id": "03-11", "icon": "💼", "title": "청년 일자리 찾기", "url": "", "cls": 3, "team": 11, "who": "3분반 11모둠", "theme": "learn", "blurb": "적성에 맞는 일자리를 추천하고 위치를 알려 주는 앱이에요.", "note": "", "extra": null, "qr": ""}, {"id": "12-08", "icon": "🎤", "title": "다온", "url": "https://iyun-interview.baze.cloud/", "cls": 12, "team": 8, "who": "12분반 8모둠", "theme": "learn", "blurb": "대학·직업을 고르면 AI가 면접 질문을 내고 답변을 피드백해요.", "note": "", "extra": null, "qr": "qr/12-08.png"}, {"id": "12-09", "icon": "🌸", "title": "VOCABLOOM", "url": "https://ss1999a.github.io/VOCABLOOM/", "cls": 12, "team": 9, "who": "12분반 9모둠", "theme": "learn", "blurb": "기출 영단어를 익히며 나만의 단어 정원을 피워요.", "note": "", "extra": null, "qr": "qr/12-09.png"}, {"id": "13-07", "icon": "🧮", "title": "수학 힌트튜터", "url": "https://math-hint-tutor.baze.cloud/", "cls": 13, "team": 7, "who": "13분반 7모둠", "theme": "learn", "blurb": "문제 사진을 읽고 4단계 힌트로 스스로 풀어 보게 도와요.", "note": "", "extra": null, "qr": "qr/13-07.png"}, {"id": "14-09", "icon": "📒", "title": "공부메이트", "url": "https://gongbu-mate.baze.cloud", "cls": 14, "team": 9, "who": "14분반 9모둠", "theme": "learn", "blurb": "AI와 함께 나에게 맞는 공부 목표를 세우고 꾸준히 실천해요.", "note": "", "extra": null, "qr": "qr/14-09.png"}, {"id": "03-03", "icon": "🐶", "title": "찾아줄개!", "url": "https://findog-school.baze.cloud/", "cls": 3, "team": 3, "who": "3분반 3모둠", "theme": "life", "blurb": "우리 학교 분실물을 검색하고 주운 물건을 등록하는 분실물 탐정소예요.", "note": "", "extra": null, "qr": "qr/03-03.png"}, {"id": "06-10", "icon": "🤝", "title": "징검다리", "url": "https://jinggeomdari-meet.baze.cloud/", "cls": 6, "team": 10, "who": "6분반 10모둠", "theme": "life", "blurb": "친구들의 출발지를 넣으면 함께 만나기 좋은 가운데 지역을 찾아 줘요.", "note": "", "extra": null, "qr": "qr/06-10.png"}, {"id": "13-09", "icon": "☂️", "title": "우산챙겨", "url": "https://umbrella-check.baze.cloud", "cls": 13, "team": 9, "who": "13분반 9모둠", "theme": "life", "blurb": "등교 전 비 소식과 주변 번잡도를 확인하고 우산을 챙겨요.", "note": "", "extra": null, "qr": "qr/13-09.png"}], "picks": [{"id": "12-08", "why": "면접이 막막한 사람에게"}, {"id": "03-08", "why": "마음이 힘든 친구 곁에 있고 싶은 사람에게"}, {"id": "13-07", "why": "수학 문제를 스스로 풀고 싶은 사람에게"}, {"id": "12-04", "why": "급식을 남기지 않고 싶은 사람에게"}]};
+const {themes, books, picks} = DATA;
+const T = Object.fromEntries(themes.map(t => [t.key, t]));
+const byId = Object.fromEntries(books.map(b => [b.id, b]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let read = new Set();
+try { read = new Set(JSON.parse(localStorage.getItem('appshelf-read') || '[]')); } catch (e) {}
+const save = () => { try { localStorage.setItem('appshelf-read', JSON.stringify([...read])); } catch (e) {} };
+const spineH = (b, i) => Math.max(176, 72 + [...b.title].reduce((n, c) => n + (/[\u3131-\uD7A3]/.test(c) ? 20 : c === ' ' ? 7 : 11), 0)) + [0, 14, 6, 20, 10][i % 5];
+let theme = 'all';
+let q = '';
+
+const coverStyle = b => `background:${T[b.theme].color}`;
+const lightCls = b => T[b.theme].light ? ' light' : '';
+
+function spine(b, i) {
+  const cls = 'spine' + lightCls(b) + (read.has(b.id) ? ' read' : '') + (b.url ? '' : ' broken');
+  return `<button class="${cls}" data-id="${esc(b.id)}" style="${coverStyle(b)};height:${spineH(b, i)}px" aria-label="${esc(b.title)}, ${esc(b.who)}${read.has(b.id) ? ', 읽음' : ''}">
+    <span class="ic" aria-hidden="true">${esc(b.icon)}</span><span class="t">${esc(b.title)}</span><span class="n">${esc(b.cls)}-${esc(b.team)}</span></button>`;
+}
+
+function renderShelves() {
+  const k = q.trim().toLowerCase();
+  const hit = b => !k || [b.title, b.who, b.blurb, T[b.theme].name].join(' ').toLowerCase().includes(k);
+  let shown = 0;
+  document.getElementById('shelves').innerHTML = themes.filter(t => theme === 'all' || t.key === theme).map(t => {
+    const list = books.filter(b => b.theme === t.key && hit(b));
+    shown += list.length;
+    if (!list.length) return '';
+    return `<section class="shelf" aria-label="${esc(t.name)}"><div class="shelfhead"><h2>${esc(t.icon)} ${esc(t.name)}</h2><span>${list.length}권</span></div>
+      <div class="rack">${list.map(spine).join('')}</div><div class="plank"></div></section>`;
+  }).join('');
+  document.getElementById('empty').style.display = shown ? 'none' : 'block';
+  document.getElementById('featSec').style.display = k ? 'none' : '';
+}
+
+function renderTabs() {
+  const all = [{key: 'all', icon: '📚', name: '전체 서가'}, ...themes];
+  document.getElementById('tabs').innerHTML = all.map(t =>
+    `<button class="chip" data-t="${t.key}" aria-pressed="${t.key === theme}">${esc(t.icon)} ${esc(t.name.replace(' 서가', ''))}</button>`).join('');
+}
+
+function renderFaces() {
+  document.getElementById('faces').innerHTML = picks.map(p => {
+    const b = byId[p.id];
+    return `<button class="face" data-id="${esc(b.id)}"><div class="cover${lightCls(b)}" style="${coverStyle(b)}">
+      <span class="ic" aria-hidden="true">${esc(b.icon)}</span><div><div class="t">${esc(b.title)}</div><div class="who">${esc(b.who)}</div></div></div>
+      <div class="why">${esc(p.why)}</div></button>`;
+  }).join('');
+}
+
+function renderStats() {
+  const n = books.filter(b => b.url && read.has(b.id)).length;
+  const total = books.filter(b => b.url).length;
+  document.getElementById('sRead').textContent = n;
+  document.getElementById('bar').style.width = (n / total * 100) + '%';
+}
+
+const dlg = document.getElementById('dlg');
+function openBook(id) {
+  const b = byId[id];
+  if (!b) return;
+  const isRead = read.has(b.id);
+  const t = T[b.theme];
+  document.getElementById('sheet').innerHTML = `
+    <div class="cover${lightCls(b)}" style="${coverStyle(b)}">
+      <button class="x" id="close" aria-label="닫기">×</button>
+      <span class="ic" aria-hidden="true">${esc(b.icon)}</span>
+      <div><div class="who">${esc(t.icon)} ${esc(t.name)}</div><div class="t">${esc(b.title)}</div><div class="who">${esc(b.who)}</div></div>
+    </div>
+    <div class="body">
+      <p class="blurb">${esc(b.blurb)}</p>
+      <div class="btns">
+        ${b.url ? `<a class="btn main" href="${esc(b.url)}" target="_blank" rel="noopener">앱 열기 ↗</a>` : ''}
+        ${b.url ? `<button class="btn" id="qrBtn" aria-expanded="false">🎟️ QR 대출 카드</button>` : ''}
+        ${b.url ? `<button class="btn" id="copyBtn">🔗 주소 복사</button>` : ''}
+        ${b.url ? `<button class="btn${isRead ? ' on' : ''}" id="readBtn" aria-pressed="${isRead}">${isRead ? '✓ 읽었어요' : '다 읽었어요'}</button>` : ''}
+      </div>
+      ${b.extra ? `<p class="note">📦 <a href="${esc(b.extra.url)}" target="_blank" rel="noopener">${esc(b.extra.label)}</a> · 안드로이드 휴대폰에서만 설치돼요.</p>` : ''}
+      ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
+      ${b.url ? '' : `<p class="note">⚠️ 아직 열 수 있는 주소가 없어요. 선생님이 링크를 다시 받는 중이에요.</p>`}
+      <div class="qr" id="qrBox" hidden>${b.qr ? `<img src="${esc(b.qr)}" alt="${esc(b.title)} QR 카드" loading="lazy">` : ''}</div>
+    </div>`;
+  document.getElementById('close').onclick = () => dlg.close();
+  const qb = document.getElementById('qrBtn');
+  if (qb) qb.onclick = () => { const box = document.getElementById('qrBox'); box.hidden = !box.hidden; qb.setAttribute('aria-expanded', !box.hidden); if (!box.hidden) box.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
+  const cb = document.getElementById('copyBtn');
+  if (cb) cb.onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(b.url); ok = true; } catch (e) {
+      try { const ta = document.createElement('textarea'); ta.value = b.url; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e2) {}
+    }
+    cb.textContent = ok ? '✓ 복사했어요' : '주소를 길게 눌러 복사하세요';
+    setTimeout(() => { cb.textContent = '🔗 주소 복사'; }, 2500);
+  };
+  const rb = document.getElementById('readBtn');
+  if (rb) rb.onclick = () => {
+    read.has(b.id) ? read.delete(b.id) : read.add(b.id);
+    save(); renderStats(); renderShelves();
+    const on = read.has(b.id);
+    rb.className = 'btn' + (on ? ' on' : ''); rb.textContent = on ? '✓ 읽었어요' : '다 읽었어요'; rb.setAttribute('aria-pressed', on);
+  };
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]');
+  if (t) { theme = t.dataset.t; renderTabs(); renderShelves(); return; }
+  const s = e.target.closest('[data-id]');
+  if (s) openBook(s.dataset.id);
+});
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+document.getElementById('q').addEventListener('input', e => { q = e.target.value; renderShelves(); });
+
+renderTabs(); renderFaces(); renderShelves(); renderStats();
+document.getElementById('sTotal').textContent = books.length;
+
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname)) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+}
+</script>
+</body>
+</html>
